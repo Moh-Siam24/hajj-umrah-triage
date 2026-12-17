@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hajj & Umrah Field Quality & Incident Triage Copilot
 
-## Getting Started
+An AI-assisted field quality and incident triage web application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Supabase**. Field supervisors and coordinators can submit raw operational reports in **English, Arabic, or mixed** text, retrieve relevant Standard Operating Procedures (SOPs), apply deterministic safety guardrails, validate structured LLM outputs with **Zod**, and persist triaged incidents in PostgreSQL via Supabase.
 
-First, run the development server:
+## Key Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Bilingual Field Intake (`AR` / `EN` / `Mixed`):** Handles operational reports written in Arabic, English, or code-switched field notes.
+- **SOP Retrieval Grounding:** Scores and retrieves relevant operational SOP rules, SLA targets, escalation owners, and immediate actions before LLM synthesis.
+- **Schema-Validated Structured Triage:** Uses the OpenAI-compatible SDK against Google Gemini (`gemini-3.5-flash-lite`) with `response_format: { type: "json_object" }` and strict **Zod** schema validation (`TriageOutputSchema`).
+- **Deterministic Safety Guardrails:** Post-processes LLM output (`applyTriageGuardrails`) to catch high-risk safety, medical, or severe crowding signals, enforce appropriate severity/escalation rules, and flag items for human review (`needs_human_review`).
+- **Persistent Incident Queue & Status Workflow:** Stores incidents and structured triage payloads in Supabase (`public.incidents`), supports live status updates (`PATCH /api/incidents`), and reloads state from the database (`GET /api/incidents`).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Framework:** Next.js (App Router), React, TypeScript
+- **Styling & Icons:** Tailwind CSS, `lucide-react`
+- **Validation:** `zod`
+- **LLM Layer:** `openai` SDK configured with Gemini OpenAI-compatibility endpoint (`gemini-3.5-flash-lite`)
+- **Database & Backend Persistence:** Supabase (`@supabase/supabase-js`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Structure
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+src/
+├── app/
+│   ├── api/
+│   │   ├── incidents/
+│   │   │   └── route.ts        # GET incidents list & PATCH incident status
+│   │   └── triage/
+│   │       └── route.ts        # POST raw report -> SOP retrieval -> LLM -> Guardrails -> Supabase insert
+│   ├── layout.tsx
+│   └── page.tsx                # Field triage dashboard & incident queue UI
+└── lib/
+    ├── guardrails.ts           # Deterministic safety & escalation guardrails
+    ├── retrieval.ts            # SOP retrieval & signal matching
+    ├── sops.ts                 # Operational SOP definitions, SLAs & escalation owners
+    ├── supabase.ts             # Supabase client initialization
+    └── types.ts                # Shared TypeScript types & Zod schemas
